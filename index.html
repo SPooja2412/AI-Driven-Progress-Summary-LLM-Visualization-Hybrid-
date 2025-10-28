@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Daily Progress Tracker (AI-Powered)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Daily Progress Tracker (AI-Powered)</h1>
+
+        <form action="/add" method="post" class="entry-form">
+            <label>Date:</label>
+            <input type="text" name="date" placeholder="dd-mm-yyyy" required>
+
+            <label>Study minutes:</label>
+            <input type="number" name="study" required>
+
+            <label>Tasks completed:</label>
+            <input type="number" name="tasks" required>
+
+            <label>Focus score (0–100):</label>
+            <input type="number" name="focus" min="0" max="100" required>
+
+            <label>Breaks:</label>
+            <input type="number" name="breaks" required>
+
+            <label>Sleep hours:</label>
+            <input type="number" name="sleep" step="0.1" required>
+
+            <button type="submit">Save Entry</button>
+        </form>
+        <form action="/reset" method="POST" onsubmit="return confirm('Are you sure you want to clear all data?');">
+  <button type="submit" style="background-color:#ff4d4d; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; margin-top:10px;">
+    🗑️ Reset Data
+  </button>
+</form>
+
+        <h2>📅 Last 7 Days</h2>
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Study</th>
+                <th>Tasks</th>
+                <th>Focus</th>
+                <th>Sleep</th>
+                <th>Label</th>
+            </tr>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row['Date'] }}</td>
+                <td>{{ row['Study'] }}</td>
+                <td>{{ row['Tasks'] }}</td>
+                <td>{{ row['Focus'] }}</td>
+                <td>{{ row['Sleep'] }}</td>
+                <td>{{ row['Label'] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="summary">
+            <h2>🤖 AI Summary</h2>
+            <p>{{ summary }}</p>
+        </div>
+    </div>
+
+    <!-- Safe JSON block for JS -->
+    <script type="application/json" id="chart-data">
+    {
+        "labels": [{% for row in rows %}"{{ row['Date'] }}"{% if not loop.last %},{% endif %}{% endfor %}],
+        "study": [{% for row in rows %}{{ row['Study'] }}{% if not loop.last %},{% endif %}{% endfor %}],
+        "focus": [{% for row in rows %}{{ row['Focus'] }}{% if not loop.last %},{% endif %}{% endfor %}]
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
